@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/stayfatal/Networking_Agent_Layer/internal/domain"
 	"io"
+	"log/slog"
 	"net/http"
 	"time"
 )
@@ -44,10 +45,13 @@ func (c *Client) post(url string, v any) error {
 	if e != nil {
 		return e
 	}
+	start := time.Now()
 	res, e := c.httpClient.Post(url, "application/json", bytes.NewReader(b))
 	if e != nil {
+		slog.Info("outgoing transport HTTP request", "method", http.MethodPost, "url", url, "error", e, "duration", time.Since(start))
 		return e
 	}
+	slog.Info("outgoing transport HTTP request", "method", http.MethodPost, "url", url, "status", res.StatusCode, "duration", time.Since(start))
 	defer res.Body.Close()
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		b, _ := io.ReadAll(io.LimitReader(res.Body, 2048))

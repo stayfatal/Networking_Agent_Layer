@@ -28,3 +28,16 @@ go run ./cmd/agent
 - `internal/config` — конфигурация из окружения.
 
 Проверка: `go test ./...`.
+
+## Docker и логи
+
+```sh
+docker build -t networking-agent:local .
+docker run -d --name networking-agent --restart unless-stopped -p 8083:8083 \
+  -e TRANSPORT_URL=http://10.198.186.3:8082 \
+  -e OLLAMA_URL=http://host.docker.internal:11434 \
+  -e OLLAMA_MODEL=qwen2.5:1.5b networking-agent:local
+docker logs -f networking-agent
+```
+
+Адрес транспорта задайте в соответствии с сетью. На Kiri для macOS `host.docker.internal` обеспечивает доступ к локальной Ollama. Входящие запросы и вызовы транспорта записываются с уровнем INFO. В журнале входящих запросов указывается сетевой адрес непосредственного соединения: при проксировании контейнер может видеть адрес прокси вместо адреса исходного клиента.
